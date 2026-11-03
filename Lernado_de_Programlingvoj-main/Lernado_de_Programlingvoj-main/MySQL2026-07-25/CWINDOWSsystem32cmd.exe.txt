@@ -1,0 +1,165 @@
+
+C:\Users\HONOR>mysql -u root -p
+Enter password: ******
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 15
+Server version: 8.0.46 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2026, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> show databases
+    -> ;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mydata             |
+| mysql              |
+| performance_schema |
+| sys                |
++--------------------+
+5 rows in set (0.00 sec)
+
+mysql> USE mydata;
+Database changed
+mysql> show tables;
++------------------+
+| Tables_in_mydata |
++------------------+
+| students         |
++------------------+
+1 row in set (0.00 sec)
+
+mysql> CREATE TABLE accounts (
+    -> id INT PRIMARY KEY AUTO_INCREMENT,
+    -> id INT PRIMARY KEY AUTO_INCREMENT,/c
+    -> \c
+mysql> CREATE TABLE Acct (
+    -> id INT PRIMARY KEY AUTO_INCREMENT,
+    -> acct_code VARCHAR(10) NOT NULL UNIQUE,
+    -> acct_name VARCHAR(50) NOT NULL,
+    -> acct_type ENUM('资产', '负债', '权益', '收入', '费用') NOT NULL
+    -> );
+Query OK, 0 rows affected (0.05 sec)
+
+mysql> CREATE TABLE vouchers (
+    -> id INT PRIMARY KEY AUTO_INCREMENT,
+    -> voucher_data DATE NOT NULL,
+    -> voucher_no INT NOT NULL,
+    -> summary VARCHAR(255)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> CREATE TABLE journal (
+    -> id INT PRIMARY KEY AUTO_INCREMENT,
+    -> voucher_id INT NOT NULL,
+    -> entry_no INT NOT NULL,
+    -> acct_code VARCHAR(10) NOT NULL,
+    -> debit DECIMAL(10,2) DEFAULT 0.00
+    -> \c
+mysql> CREATE TABLE journal (
+    -> id INT PRIMARY KEY AUTO_INCREMENT,
+    -> voucher_id INT NOT NULL,
+    -> entry_no INT NOT NULL,
+    -> acct_code VARCHAR(10) NOT NULL,
+    -> debit DECIMAL(10,2) DEFAULT 0.00,
+    -> credit DECIMAL(10,2) DEFAULT 0.00,
+    -> FOREIGN KEY (voucher_id) REFERENCES vouchers(id),
+    -> FOREIGN KEY (acct_code) REFERENCES Acct(acct_code)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> INSERT INTO Acct (acct_code, acct_name, acct_type) VALUES
+    -> ('1001', '库存现金', '资产'),
+    -> ('1002', '银行存款', '资产'),
+    -> ('2001', '应付账款', '负债');
+Query OK, 3 rows affected (0.02 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO vouchers (voucher_date, voucher_no, summary) VALUES
+    -> ('2026-07-25', 1, '购买办公用品');
+ERROR 1054 (42S22): Unknown column 'voucher_date' in 'field list'
+mysql> ALTER TABLE vouchers
+    -> CHANGE voucher_data voucher_date DATE NOT NULL;
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO vouchers (voucher_date, voucher_no, summary) VALUES
+    -> ('2026-07-25', 1, '购买办公用品');
+Query OK, 1 row affected (0.01 sec)
+
+mysql> INSERT INTO journal (voucher_id, entry_no, acct_code, debit, credit) VALUES
+    -> (1, 1, '1001', 500.00, 0.00),
+    -> (1, 2, '2001', 0.00, 500.00);
+Query OK, 2 rows affected (0.01 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM journal;
++----+------------+----------+-----------+--------+--------+
+| id | voucher_id | entry_no | acct_code | debit  | credit |
++----+------------+----------+-----------+--------+--------+
+|  1 |          1 |        1 | 1001      | 500.00 |   0.00 |
+|  2 |          1 |        2 | 2001      |   0.00 | 500.00 |
++----+------------+----------+-----------+--------+--------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Acct;
++----+-----------+--------------+-----------+
+| id | acct_code | acct_name    | acct_type |
++----+-----------+--------------+-----------+
+|  1 | 1001      | 库存现金     | 资产      |
+|  2 | 1002      | 银行存款     | 资产      |
+|  3 | 2001      | 应付账款     | 负债      |
++----+-----------+--------------+-----------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM vouchers;
++----+--------------+------------+--------------------+
+| id | voucher_date | voucher_no | summary            |
++----+--------------+------------+--------------------+
+|  1 | 2026-07-25   |          1 | 购买办公用品       |
++----+--------------+------------+--------------------+
+1 row in set (0.00 sec)
+
+mysql> SHOW CREATE TABLE Acct;
++-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Table | Create Table                                                            |
++-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Acct  | CREATE TABLE `acct` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `acct_code` varchar(10) NOT NULL,
+  `acct_name` varchar(50) NOT NULL,
+  `acct_type` enum('资产','负债','权益','收入','费用') NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `acct_code` (`acct_code`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci           |
++-------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+mysql> RENAME TABLE Acct TO acct;
+ERROR 1050 (42S01): Table 'acct' already exists
+mysql> SHOW TABLES;
++------------------+
+| Tables_in_mydata |
++------------------+
+| acct             |
+| journal          |
+| students         |
+| vouchers         |
++------------------+
+4 rows in set (0.00 sec)
+
+mysql> \T C:\Users\HONOR\Desktop\mysql_output.txt
+Logging to file 'C:\Users\HONOR\Desktop\mysql_output.txt'
+mysql> \t
+Outfile disabled.
+mysql> EXIT;
+Bye
+
+C:\Users\HONOR>
