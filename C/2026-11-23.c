@@ -10,7 +10,7 @@ int main(void) {
 
 #include <stdio.h> //打印带有警报声的语句
 int main(void) {
-  printf("\aStartled by the sudden sound, Sally shouted,\n);
+  printf("\aStartled by the sudden sound, Sally shouted,\n");
   printf("\"By the Great Pumpkin, what was that!\"");
  return 0;
 }
@@ -18,8 +18,8 @@ int main(void) {
 #include <stdio.h> //读取浮点数，并以小数点和指数的形式输出
 int main(void) {
   float a;
-  printf("Enter a floating-point value: \n);
-  scanf("%lf",&a);
+  printf("Enter a floating-point value: \n");
+  scanf("%f",&a);
   printf("fixed-point notation: %f\n",a);
   printf("exponential notation: %e\n",a);
   return 0;
@@ -33,7 +33,7 @@ int main(void) {
 	printf("Enter your years:\n");
 	scanf("%d", &year);
 	res = year * sec;
-	printf("%d years ≈ %lld seconds.\n", year, res);
+	printf("%d years ≈ %llu seconds.\n", year, res);
 	return 0;
 }
 
